@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   round1,
+  celsiusToFahrenheit,
+  fahrenheitToCelsius,
   celsiusToKelvin,
   kelvinToCelsius,
   fahrenheitToKelvin,
@@ -11,6 +13,27 @@ import {
 test('round1 rounds to one decimal place', () => {
   assert.equal(round1(36.66), 36.7)
   assert.equal(round1(-40), -40)
+})
+
+test('celsiusToFahrenheit converts and rounds to one decimal place', () => {
+  assert.equal(celsiusToFahrenheit(0), 32)
+  assert.equal(celsiusToFahrenheit(100), 212)
+  assert.equal(celsiusToFahrenheit(-40), -40)
+  assert.equal(celsiusToFahrenheit(37), 98.6)
+})
+
+test('fahrenheitToCelsius converts and rounds to one decimal place', () => {
+  assert.equal(fahrenheitToCelsius(0), -17.8)
+  assert.equal(fahrenheitToCelsius(100), 37.8)
+  assert.equal(fahrenheitToCelsius(-40), -40)
+  assert.equal(fahrenheitToCelsius(37), 2.8)
+})
+
+test('conversions throw a TypeError for non-numeric input', () => {
+  for (const bad of [undefined, null, 'abc', '37', NaN, Infinity]) {
+    assert.throws(() => celsiusToFahrenheit(bad), TypeError)
+    assert.throws(() => fahrenheitToCelsius(bad), TypeError)
+  }
 })
 
 test('celsiusToKelvin converts through round1', () => {
@@ -37,17 +60,17 @@ test('kelvinToFahrenheit converts through round1', () => {
   assert.equal(kelvinToFahrenheit(373.15), 212)
 })
 
-test('conversions throw a RangeError below absolute zero', () => {
+test('kelvin conversions throw a RangeError below absolute zero', () => {
   assert.throws(() => celsiusToKelvin(-273.16), RangeError)
   assert.throws(() => kelvinToCelsius(-0.1), RangeError)
   assert.throws(() => fahrenheitToKelvin(-459.68), RangeError)
   assert.throws(() => kelvinToFahrenheit(-0.1), RangeError)
 })
 
-test('conversions throw a RangeError for non-numeric or non-finite input', () => {
+test('kelvin conversions throw a TypeError for non-numeric or non-finite input', () => {
   for (const convert of [celsiusToKelvin, kelvinToCelsius, fahrenheitToKelvin, kelvinToFahrenheit]) {
     for (const bad of [NaN, undefined, null, 'abc', '100', Infinity, -Infinity]) {
-      assert.throws(() => convert(bad), RangeError)
+      assert.throws(() => convert(bad), TypeError)
     }
   }
 })
