@@ -44,6 +44,13 @@ test('conversions throw a RangeError below absolute zero', () => {
   assert.throws(() => kelvinToFahrenheit(-0.1), RangeError)
 })
 
+test('conversions throw a RangeError for NaN and missing input', () => {
+  for (const convert of [celsiusToKelvin, kelvinToCelsius, fahrenheitToKelvin, kelvinToFahrenheit]) {
+    assert.throws(() => convert(NaN), RangeError)
+    assert.throws(() => convert(undefined), RangeError)
+  }
+})
+
 test('absolute zero is checked on the raw input, before rounding', () => {
   assert.throws(() => kelvinToCelsius(-0.04), RangeError)
   assert.throws(() => celsiusToKelvin(-273.151), RangeError)
