@@ -2,3 +2,13 @@
 export function round1(value) {
   return Math.round(value * 10) / 10
 }
+
+/** Converts degrees Celsius to degrees Fahrenheit. */
+export function celsiusToFahrenheit(c) {
+  return round1((c * 9) / 5 + 32)
+}
+
+/** Converts degrees Fahrenheit to degrees Celsius. */
+export function fahrenheitToCelsius(f) {
+  return round1(((f - 32) * 5) / 9)
+}
