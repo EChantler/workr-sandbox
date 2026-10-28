@@ -7,8 +7,8 @@ const ABSOLUTE_ZERO_C = -273.15
 const ABSOLUTE_ZERO_F = -459.67
 
 function assertAtLeast(value, minimum, unit) {
-  if (Number.isNaN(value) || value === undefined) {
-    throw new RangeError(`${value} is not a temperature`)
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new RangeError(`${String(value)} is not a finite number`)
   }
   if (value < minimum) {
     throw new RangeError(`${value}${unit} is below absolute zero`)

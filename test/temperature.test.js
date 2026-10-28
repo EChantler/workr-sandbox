@@ -44,10 +44,11 @@ test('conversions throw a RangeError below absolute zero', () => {
   assert.throws(() => kelvinToFahrenheit(-0.1), RangeError)
 })
 
-test('conversions throw a RangeError for NaN and missing input', () => {
+test('conversions throw a RangeError for non-numeric or non-finite input', () => {
   for (const convert of [celsiusToKelvin, kelvinToCelsius, fahrenheitToKelvin, kelvinToFahrenheit]) {
-    assert.throws(() => convert(NaN), RangeError)
-    assert.throws(() => convert(undefined), RangeError)
+    for (const bad of [NaN, undefined, null, 'abc', '100', Infinity, -Infinity]) {
+      assert.throws(() => convert(bad), RangeError)
+    }
   }
 })
 
