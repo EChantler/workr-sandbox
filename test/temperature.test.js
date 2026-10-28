@@ -20,3 +20,10 @@ test('fahrenheitToCelsius converts and rounds to one decimal place', () => {
   assert.equal(fahrenheitToCelsius(-40), -40)
   assert.equal(fahrenheitToCelsius(37), 2.8)
 })
+
+test('conversions throw a TypeError for non-numeric input', () => {
+  for (const bad of [undefined, null, 'abc', '37', NaN, Infinity]) {
+    assert.throws(() => celsiusToFahrenheit(bad), TypeError)
+    assert.throws(() => fahrenheitToCelsius(bad), TypeError)
+  }
+})
