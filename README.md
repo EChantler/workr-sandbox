@@ -7,9 +7,11 @@ A tiny temperature library, used to test [workr](https://github.com) end to end:
 ```
 $ node bin/temp.js -500C
 temp: -500C: below absolute zero (-273.15°C)
-usage: temp <value><C|F|K>  e.g. temp 100C
+usage: temp <value><C|F|K> | temp --version  e.g. temp 100C
 ```
 
 The reason is one of `unknown unit "x"`, `not a number`, `below absolute zero (…)`, `no value given` or `unexpected argument`.
+
+`node bin/temp.js --version` prints the version from `package.json`, such as `0.1.0`, and exits 0; it must be the only argument, otherwise it is an `unexpected argument` like any other extra one. If `package.json` can't be read it prints `temp: version unknown` to stderr and exits 1.
 
 `make check` runs the tests.

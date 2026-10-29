@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs'
 import {
   celsiusToFahrenheit,
   celsiusToKelvin,
@@ -7,7 +8,7 @@ import {
   kelvinToCelsius,
 } from '../src/temperature.js'
 
-const USAGE = 'usage: temp <value><C|F|K>  e.g. temp 100C'
+const USAGE = 'usage: temp <value><C|F|K> | temp --version  e.g. temp 100C'
 const NUMBER = /^-?\d+(?:\.\d+)?$/
 // A trailing digit or "." is part of a malformed number, not a unit.
 const UNIT_CHAR = /^[^\d.]$/
@@ -34,6 +35,20 @@ function fail(reason) {
 }
 
 const args = process.argv.slice(2)
+
+// --version only works alone; with anything else it falls through to the errors below.
+if (args.length === 1 && args[0] === '--version') {
+  let version
+  try {
+    ;({ version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')))
+  } catch {
+    console.error('temp: version unknown')
+    process.exit(1)
+  }
+  console.log(version)
+  process.exit(0)
+}
+
 if (args.length === 0) fail('no value given')
 if (args.length > 1) fail(`${args[1]}: unexpected argument`)
 
