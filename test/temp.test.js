@@ -61,6 +61,14 @@ test('rounds to the chosen precision', () => {
   assertConverts('37.55C', '99.59°F', '--precision', '2')
 })
 
+test('accepts -p as a short alias for --precision', () => {
+  assertConverts('100C', '212.00°F', '-p', '2')
+  assertConverts('100C', '212°F', '-p', '0')
+  assertRejects(['100C', '-p'], '-p: missing value')
+  assertRejects(['100C', '-p', '7'], '7: invalid precision (use an integer from 0 to 6)')
+  assertRejects(['100C', '-p', '2', 'extra'], 'extra: unexpected argument')
+})
+
 test('says --precision needs a value when N is missing', () => {
   assertRejects(['100C', '--precision'], '--precision: missing value')
 })
@@ -80,7 +88,7 @@ test('prints the documented usage line, including --precision', () => {
   const { stderr } = run()
   assert.equal(
     stderr,
-    'temp: no value given\nusage: temp <value><C|F|K> [--precision N] | temp --version  e.g. temp 100C\n',
+    'temp: no value given\nusage: temp <value><C|F|K> [-p|--precision N] | temp --version  e.g. temp 100C\n',
   )
 })
 

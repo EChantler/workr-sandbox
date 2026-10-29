@@ -8,7 +8,9 @@ import {
   kelvinToCelsius,
 } from '../src/temperature.js'
 
-const USAGE = 'usage: temp <value><C|F|K> [--precision N] | temp --version  e.g. temp 100C'
+const USAGE = 'usage: temp <value><C|F|K> [-p|--precision N] | temp --version  e.g. temp 100C'
+// -p is a short alias for --precision.
+const PRECISION_FLAGS = ['--precision', '-p']
 const NUMBER = /^-?\d+(?:\.\d+)?$/
 // A trailing digit or "." is part of a malformed number, not a unit.
 const UNIT_CHAR = /^[^\d.]$/
@@ -57,12 +59,12 @@ if (args.length === 1 && args[0] === '--version') {
 }
 
 // Past --version only two shapes are valid: `<value><unit>` alone, or
-// `<value><unit> --precision N`. Anything else (another flag, a missing N, extra
-// arguments) is named and rejected.
+// `<value><unit> --precision N` (or `-p N`). Anything else (another flag, a
+// missing N, extra arguments) is named and rejected.
 if (args.length === 0) fail('no value given')
 const [arg, flag, count, extra] = args
-if (flag !== undefined && flag !== '--precision') fail(`${flag}: unexpected argument`)
-if (flag !== undefined && count === undefined) fail('--precision: missing value')
+if (flag !== undefined && !PRECISION_FLAGS.includes(flag)) fail(`${flag}: unexpected argument`)
+if (flag !== undefined && count === undefined) fail(`${flag}: missing value`)
 if (extra !== undefined) fail(`${extra}: unexpected argument`)
 
 // Split the argument into a numeric prefix and a one-character unit suffix.
