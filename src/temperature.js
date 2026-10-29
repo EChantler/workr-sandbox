@@ -3,6 +3,17 @@ export function round1(value) {
   return Math.round(value * 10) / 10
 }
 
+/**
+ * Rounds to `digits` decimal places, with `Math.round` (halves go toward +Infinity), like `round1`.
+ * `roundTo(v, 1)` equals `round1(v)`, which is why the converters can default
+ * `digits` to 1 without changing any existing result. Not exported: callers
+ * choose precision through the converters' optional `digits` argument.
+ */
+function roundTo(value, digits) {
+  const factor = 10 ** digits
+  return Math.round(value * factor) / factor
+}
+
 const ABSOLUTE_ZERO_C = -273.15
 const ABSOLUTE_ZERO_F = -459.67
 
@@ -23,10 +34,11 @@ function assertAtLeast(value, minimum, unit) {
  * @throws {TypeError} if `c` is not a finite number; numeric strings are rejected too.
  * @example
  * celsiusToFahrenheit(37) // 98.6
+ * celsiusToFahrenheit(37.55, 2) // 99.59
  */
-export function celsiusToFahrenheit(c) {
+export function celsiusToFahrenheit(c, digits = 1) {
   assertFiniteNumber(c, 'c')
-  return round1((c * 9) / 5 + 32)
+  return roundTo((c * 9) / 5 + 32, digits)
 }
 
 /**
@@ -35,9 +47,9 @@ export function celsiusToFahrenheit(c) {
  * @example
  * fahrenheitToCelsius(100) // 37.8
  */
-export function fahrenheitToCelsius(f) {
+export function fahrenheitToCelsius(f, digits = 1) {
   assertFiniteNumber(f, 'f')
-  return round1(((f - 32) * 5) / 9)
+  return roundTo(((f - 32) * 5) / 9, digits)
 }
 
 /**
@@ -56,10 +68,10 @@ export function celsiusToKelvin(celsius) {
  * @throws {TypeError} if `kelvin` is not a finite number.
  * @throws {RangeError} if `kelvin` is below absolute zero (0).
  */
-export function kelvinToCelsius(kelvin) {
+export function kelvinToCelsius(kelvin, digits = 1) {
   assertFiniteNumber(kelvin, 'kelvin')
   assertAtLeast(kelvin, 0, 'K')
-  return round1(kelvin + ABSOLUTE_ZERO_C)
+  return roundTo(kelvin + ABSOLUTE_ZERO_C, digits)
 }
 
 /**

@@ -75,6 +75,14 @@ test('kelvin conversions throw a TypeError for non-numeric or non-finite input',
   }
 })
 
+test('celsiusToFahrenheit, fahrenheitToCelsius and kelvinToCelsius take optional digits', () => {
+  assert.equal(celsiusToFahrenheit(37.55, 2), 99.59)
+  assert.equal(celsiusToFahrenheit(37.55, 0), 100)
+  assert.equal(fahrenheitToCelsius(100, 3), 37.778)
+  assert.equal(kelvinToCelsius(300, 2), 26.85)
+  assert.equal(celsiusToFahrenheit(37.55), round1(99.59))
+})
+
 test('absolute zero is checked on the raw input, before rounding', () => {
   assert.throws(() => kelvinToCelsius(-0.04), RangeError)
   assert.throws(() => celsiusToKelvin(-273.151), RangeError)
