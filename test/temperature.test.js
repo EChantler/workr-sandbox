@@ -8,6 +8,10 @@ import {
   kelvinToCelsius,
   fahrenheitToKelvin,
   kelvinToFahrenheit,
+  rankineToKelvin,
+  kelvinToRankine,
+  rankineToFahrenheit,
+  fahrenheitToRankine,
 } from '../src/temperature.js'
 
 test('round1 rounds to one decimal place', () => {
@@ -86,4 +90,38 @@ test('celsiusToFahrenheit, fahrenheitToCelsius and kelvinToCelsius take optional
 test('absolute zero is checked on the raw input, before rounding', () => {
   assert.throws(() => kelvinToCelsius(-0.04), RangeError)
   assert.throws(() => celsiusToKelvin(-273.151), RangeError)
+})
+
+test('rankine converters handle absolute zero and the freezing point of water', () => {
+  assert.equal(rankineToKelvin(0), 0)
+  assert.equal(kelvinToRankine(0), 0)
+  assert.equal(rankineToFahrenheit(0), -459.7)
+  assert.equal(fahrenheitToRankine(-459.67), 0)
+  assert.equal(rankineToKelvin(491.67), 273.2)
+  assert.equal(kelvinToRankine(273.15), 491.7)
+  assert.equal(rankineToFahrenheit(491.67), 32)
+  assert.equal(fahrenheitToRankine(32), 491.7)
+})
+
+test('rankine converters take an optional digits argument', () => {
+  assert.equal(rankineToKelvin(491.67, 2), 273.15)
+  assert.equal(kelvinToRankine(273.15, 2), 491.67)
+  assert.equal(rankineToFahrenheit(491.67, 2), 32)
+  assert.equal(fahrenheitToRankine(32, 2), 491.67)
+})
+
+test('rankine converters throw a RangeError below absolute zero', () => {
+  assert.throws(() => rankineToKelvin(-1), RangeError)
+  assert.throws(() => rankineToFahrenheit(-1), RangeError)
+  assert.throws(() => kelvinToRankine(-1), RangeError)
+  assert.throws(() => fahrenheitToRankine(-459.68), RangeError)
+})
+
+test('rankine converters throw a TypeError for non-numeric input', () => {
+  for (const bad of [undefined, null, 'abc', '37', NaN, Infinity]) {
+    assert.throws(() => rankineToKelvin(bad), TypeError)
+    assert.throws(() => kelvinToRankine(bad), TypeError)
+    assert.throws(() => rankineToFahrenheit(bad), TypeError)
+    assert.throws(() => fahrenheitToRankine(bad), TypeError)
+  }
 })
