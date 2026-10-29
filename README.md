@@ -2,15 +2,15 @@
 
 A tiny temperature library, used to test [workr](https://github.com) end to end: stories on its project board go through grooming, implementation, review, PRs and merges here before workr touches a real repo.
 
-`node bin/temp.js 100C` prints `212.0°F`; `node bin/temp.js 212F` prints `100.0°C`; a value in kelvin (`300K`) prints Celsius. Units are case-insensitive (`100c` works too). Anything else exits 1 with nothing on stdout, and prints a line on stderr saying what was wrong, then the usage line:
+`node bin/temp.js 100C` prints `212.0°F`; `node bin/temp.js 212F` prints `100.0°C`; a value in kelvin (`300K`) prints Celsius. Units are case-insensitive (`100c` works too). Add `--precision N` (an integer from 0 to 6, default 1) to choose the decimal places: `node bin/temp.js 100C --precision 2` prints `212.00°F`. Anything else exits 1 with nothing on stdout, and prints a line on stderr saying what was wrong, then the usage line:
 
 ```
 $ node bin/temp.js -500C
 temp: -500C: below absolute zero (-273.15°C)
-usage: temp <value><C|F|K> | temp --version  e.g. temp 100C
+usage: temp <value><C|F|K> [--precision N] | temp --version  e.g. temp 100C
 ```
 
-The reason is one of `unknown unit "x"`, `not a number`, `below absolute zero (…)`, `no value given` or `unexpected argument`.
+The reason is one of `unknown unit "x"`, `not a number`, `below absolute zero (…)`, `no value given`, `unexpected argument`, or, for `--precision`, `missing value` or `invalid precision`.
 
 `node bin/temp.js --version` prints the version from `package.json`, such as `0.1.0`, and exits 0; it must be the only argument, otherwise it is an `unexpected argument` like any other extra one. If `package.json` can't be read it prints `temp: version unknown` to stderr and exits 1.
 
