@@ -41,8 +41,14 @@ test('converts Kelvin to Celsius', () => {
   assertConverts('300K', '26.9°C')
 })
 
+test('accepts lowercase unit letters', () => {
+  assertConverts('100c', '212.0°F')
+  assertConverts('212f', '100.0°C')
+  assertConverts('300k', '26.9°C')
+})
+
 test('prints usage for malformed arguments', () => {
-  for (const arg of ['100c', '100 C', '100', 'C', '', '1e2C', '.5C', '+5C', 'abc']) {
+  for (const arg of ['100x', '100 C', '100', 'C', '', '1e2C', '.5C', '+5C', 'abc']) {
     assertUsage(arg)
   }
 })
