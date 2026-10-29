@@ -35,7 +35,7 @@ const args = process.argv.slice(2)
 // --version only works alone; with anything else it falls through to usage.
 if (args.length === 1 && args[0] === '--version') {
   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  console.log(`temp ${version}`)
+  console.log(version)
   process.exit(0)
 }
 

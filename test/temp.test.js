@@ -50,7 +50,7 @@ test('accepts lowercase unit letters', () => {
 
 test('--version prints the package.json version', () => {
   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  assertConverts('--version', `temp ${version}`)
+  assertConverts('--version', version)
 })
 
 test('--version with anything else prints usage', () => {
