@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs'
 import {
   celsiusToFahrenheit,
   celsiusToKelvin,
@@ -7,7 +8,7 @@ import {
   kelvinToCelsius,
 } from '../src/temperature.js'
 
-const USAGE = 'usage: temp <value><C|F|K>  e.g. temp 100C'
+const USAGE = 'usage: temp <value><C|F|K> | temp --version  e.g. temp 100C'
 const ARGUMENT = /^(-?\d+(?:\.\d+)?)([CFK])$/i
 
 // The C and F conversions don't check absolute zero, so C and F first run the
@@ -30,6 +31,14 @@ function usage() {
 }
 
 const args = process.argv.slice(2)
+
+// --version only works alone; with anything else it falls through to usage.
+if (args.length === 1 && args[0] === '--version') {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  console.log(`temp ${version}`)
+  process.exit(0)
+}
+
 const match = args.length === 1 ? ARGUMENT.exec(args[0]) : null
 if (!match) usage()
 

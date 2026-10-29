@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
@@ -45,6 +46,17 @@ test('accepts lowercase unit letters', () => {
   assertConverts('100c', '212.0°F')
   assertConverts('212f', '100.0°C')
   assertConverts('300k', '26.9°C')
+})
+
+test('--version prints the package.json version', () => {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  assertConverts('--version', `temp ${version}`)
+})
+
+test('--version with anything else prints usage', () => {
+  assertUsage('--version', '100C')
+  assertUsage('100C', '--version')
+  assertUsage('--version', '--version')
 })
 
 test('prints usage for malformed arguments', () => {
