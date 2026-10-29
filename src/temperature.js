@@ -16,6 +16,7 @@ function roundTo(value, digits) {
 
 const ABSOLUTE_ZERO_C = -273.15
 const ABSOLUTE_ZERO_F = -459.67
+const ABSOLUTE_ZERO_R = 0
 
 function assertFiniteNumber(value, name) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -94,4 +95,56 @@ export function kelvinToFahrenheit(kelvin) {
   assertFiniteNumber(kelvin, 'kelvin')
   assertAtLeast(kelvin, 0, 'K')
   return round1(((kelvin + ABSOLUTE_ZERO_C) * 9) / 5 + 32)
+}
+
+/**
+ * Converts degrees Rankine to kelvin.
+ * @throws {TypeError} if `rankine` is not a finite number.
+ * @throws {RangeError} if `rankine` is below absolute zero (0).
+ * @example
+ * rankineToKelvin(491.67) // 273.2
+ */
+export function rankineToKelvin(rankine, digits = 1) {
+  assertFiniteNumber(rankine, 'rankine')
+  assertAtLeast(rankine, ABSOLUTE_ZERO_R, '°R')
+  return roundTo((rankine * 5) / 9, digits)
+}
+
+/**
+ * Converts kelvin to degrees Rankine.
+ * @throws {TypeError} if `kelvin` is not a finite number.
+ * @throws {RangeError} if `kelvin` is below absolute zero (0).
+ * @example
+ * kelvinToRankine(273.15) // 491.7
+ */
+export function kelvinToRankine(kelvin, digits = 1) {
+  assertFiniteNumber(kelvin, 'kelvin')
+  assertAtLeast(kelvin, 0, 'K')
+  return roundTo((kelvin * 9) / 5, digits)
+}
+
+/**
+ * Converts degrees Rankine to degrees Fahrenheit.
+ * @throws {TypeError} if `rankine` is not a finite number.
+ * @throws {RangeError} if `rankine` is below absolute zero (0).
+ * @example
+ * rankineToFahrenheit(491.67) // 32
+ */
+export function rankineToFahrenheit(rankine, digits = 1) {
+  assertFiniteNumber(rankine, 'rankine')
+  assertAtLeast(rankine, ABSOLUTE_ZERO_R, '°R')
+  return roundTo(rankine + ABSOLUTE_ZERO_F, digits)
+}
+
+/**
+ * Converts degrees Fahrenheit to degrees Rankine.
+ * @throws {TypeError} if `fahrenheit` is not a finite number.
+ * @throws {RangeError} if `fahrenheit` is below absolute zero (-459.67).
+ * @example
+ * fahrenheitToRankine(32) // 491.7
+ */
+export function fahrenheitToRankine(fahrenheit, digits = 1) {
+  assertFiniteNumber(fahrenheit, 'fahrenheit')
+  assertAtLeast(fahrenheit, ABSOLUTE_ZERO_F, '°F')
+  return roundTo(fahrenheit - ABSOLUTE_ZERO_F, digits)
 }
