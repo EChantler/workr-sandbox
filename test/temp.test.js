@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
@@ -57,6 +59,29 @@ test('--version with anything else prints usage', () => {
   assertUsage('--version', '100C')
   assertUsage('100C', '--version')
   assertUsage('--version', '--version')
+})
+
+test('--version without a readable package.json says the version is unknown', () => {
+  // The copy has no package.json of its own; the one a level up only marks the
+  // files as ES modules, so Node still loads them.
+  const root = mkdtempSync(join(tmpdir(), 'temp-version-'))
+  try {
+    writeFileSync(join(root, 'package.json'), '{"type":"module"}')
+    for (const file of ['bin/temp.js', 'src/temperature.js']) {
+      mkdirSync(join(root, 'pkg', dirname(file)), { recursive: true })
+      copyFileSync(new URL(`../${file}`, import.meta.url), join(root, 'pkg', file))
+    }
+    const { stdout, stderr, status } = spawnSync(
+      process.execPath,
+      [join(root, 'pkg/bin/temp.js'), '--version'],
+      { encoding: 'utf8' },
+    )
+    assert.equal(stdout, '')
+    assert.equal(stderr, 'temp: version unknown\n')
+    assert.equal(status, 1)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test('prints usage for malformed arguments', () => {
