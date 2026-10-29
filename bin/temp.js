@@ -8,7 +8,7 @@ import {
 } from '../src/temperature.js'
 
 const USAGE = 'usage: temp <value><C|F|K>  e.g. temp 100C'
-const ARGUMENT = /^(-?\d+(?:\.\d+)?)([CFK])$/
+const ARGUMENT = /^(-?\d+(?:\.\d+)?)([CFK])$/i
 
 // The C and F conversions don't check absolute zero, so C and F first run the
 // Kelvin conversion, which throws RangeError below it, as the check.
@@ -38,7 +38,7 @@ const value = Number(match[1])
 if (!Number.isFinite(value)) usage()
 
 try {
-  console.log(CONVERSIONS[match[2]](value))
+  console.log(CONVERSIONS[match[2].toUpperCase()](value))
 } catch (error) {
   if (error instanceof RangeError) usage()
   throw error
