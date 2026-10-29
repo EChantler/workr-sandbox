@@ -19,11 +19,14 @@ function assertConverts(arg, expected) {
   assert.equal(status, 0)
 }
 
-function assertUsage(...args) {
+function assertRejects(args, reason) {
   const { stdout, stderr, status } = run(...args)
   assert.equal(stdout, '')
-  assert.match(stderr, /^usage: .*\n$/)
-  assert.equal(stderr.trimEnd().split('\n').length, 1)
+  const lines = stderr.split('\n')
+  assert.equal(lines[0], `temp: ${reason}`)
+  assert.match(lines[1], /^usage: /)
+  assert.equal(lines[2], '')
+  assert.equal(lines.length, 3)
   assert.equal(status, 1)
 }
 
@@ -56,9 +59,9 @@ test('--version prints the package.json version', () => {
 })
 
 test('--version with anything else prints usage', () => {
-  assertUsage('--version', '100C')
-  assertUsage('100C', '--version')
-  assertUsage('--version', '--version')
+  assertRejects(['--version', '100C'], '100C: unexpected argument')
+  assertRejects(['100C', '--version'], '--version: unexpected argument')
+  assertRejects(['--version', '--version'], '--version: unexpected argument')
 })
 
 test('--version without a readable package.json says the version is unknown', () => {
@@ -84,30 +87,48 @@ test('--version without a readable package.json says the version is unknown', ()
   }
 })
 
-test('prints usage for malformed arguments', () => {
-  for (const arg of ['100x', '100 C', '100', 'C', '', '1e2C', '.5C', '+5C', 'abc']) {
-    assertUsage(arg)
+test('names an unknown unit letter', () => {
+  assertRejects(['100x'], '100x: unknown unit "x"')
+  assertRejects(['100xy'], '100xy: unknown unit "y"')
+  assertRejects(['x'], 'x: unknown unit "x"')
+})
+
+test('names a non-letter trailing character as an unknown unit', () => {
+  assertRejects(['100%'], '100%: unknown unit "%"')
+  assertRejects(['100°'], '100°: unknown unit "°"')
+})
+
+test('says not a number for a trailing dot', () => {
+  assertRejects(['100.'], '100.: not a number')
+})
+
+test('says not a number for malformed values', () => {
+  for (const arg of ['100 C', '100', 'C', '', '1e2C', '.5C', '1.C', '+5C', 'abc', '100CC']) {
+    assertRejects([arg], `${arg}: not a number`)
   }
 })
 
-test('prints usage for missing or extra arguments', () => {
-  assertUsage()
-  assertUsage('100C', '212F')
-  assertUsage('100', 'C')
-})
-
-test('prints usage below absolute zero in any unit', () => {
-  assertUsage('-1K')
-  assertUsage('-500C')
-  assertUsage('-1000F')
-})
-
-test('prints usage for numbers too large to represent', () => {
+test('says not a number for numbers too large to represent', () => {
   const huge = '9'.repeat(400)
   for (const unit of ['C', 'F', 'K']) {
-    assertUsage(`${huge}${unit}`)
-    assertUsage(`-${huge}${unit}`)
+    assertRejects([`${huge}${unit}`], `${huge}${unit}: not a number`)
+    assertRejects([`-${huge}${unit}`], `-${huge}${unit}: not a number`)
   }
+})
+
+test('says when no value is given', () => {
+  assertRejects([], 'no value given')
+})
+
+test('names the first extra argument', () => {
+  assertRejects(['100C', '212F'], '212F: unexpected argument')
+  assertRejects(['100', 'C', 'x'], 'C: unexpected argument')
+})
+
+test('names absolute zero in the input unit', () => {
+  assertRejects(['-500C'], '-500C: below absolute zero (-273.15°C)')
+  assertRejects(['-500f'], '-500f: below absolute zero (-459.67°F)')
+  assertRejects(['-1K'], '-1K: below absolute zero (0K)')
 })
 
 test('accepts absolute zero itself', () => {
