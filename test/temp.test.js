@@ -12,8 +12,8 @@ function run(...args) {
   return spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' })
 }
 
-function assertConverts(arg, expected) {
-  const { stdout, stderr, status } = run(arg)
+function assertConverts(arg, expected, ...rest) {
+  const { stdout, stderr, status } = run(arg, ...rest)
   assert.equal(stdout, `${expected}\n`)
   assert.equal(stderr, '')
   assert.equal(status, 0)
@@ -51,6 +51,37 @@ test('accepts lowercase unit letters', () => {
   assertConverts('100c', '212.0°F')
   assertConverts('212f', '100.0°C')
   assertConverts('300k', '26.9°C')
+})
+
+test('rounds to the chosen precision', () => {
+  assertConverts('100C', '212°F', '--precision', '0')
+  assertConverts('100C', '212.00°F', '--precision', '2')
+  assertConverts('300K', '26.850000°C', '--precision', '6')
+  assertConverts('37.5c', '99.5°F', '--precision', '1')
+  assertConverts('37.55C', '99.59°F', '--precision', '2')
+})
+
+test('says --precision needs a value when N is missing', () => {
+  assertRejects(['100C', '--precision'], '--precision: missing value')
+})
+
+test('rejects a precision that is not an integer from 0 to 6', () => {
+  for (const n of ['7', '-1', '1.5', 'x', '', '10', '01', ' 2']) {
+    assertRejects(['100C', '--precision', n], `${n}: invalid precision (use an integer from 0 to 6)`)
+  }
+})
+
+test('names an extra argument after --precision N or an unknown flag', () => {
+  assertRejects(['100C', '--precision', '2', 'extra'], 'extra: unexpected argument')
+  assertRejects(['100C', '--prec', '2'], '--prec: unexpected argument')
+})
+
+test('prints the documented usage line, including --precision', () => {
+  const { stderr } = run()
+  assert.equal(
+    stderr,
+    'temp: no value given\nusage: temp <value><C|F|K> [--precision N] | temp --version  e.g. temp 100C\n',
+  )
 })
 
 test('--version prints the package.json version', () => {
