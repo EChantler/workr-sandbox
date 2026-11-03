@@ -53,6 +53,12 @@ test('accepts lowercase unit letters', () => {
   assertConverts('300k', '26.9°C')
 })
 
+test('lowercase k is Kelvin', () => {
+  assertConverts('0k', '-273.1°C')
+  assertConverts('300k', '26.9°C')
+  assertRejects(['-1k'], '-1k: below absolute zero (0K)')
+})
+
 test('--version prints the package.json version', () => {
   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   assertConverts('--version', version)
