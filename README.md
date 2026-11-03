@@ -15,3 +15,7 @@ The reason is one of `unknown unit "x"`, `not a number`, `below absolute zero (â
 `node bin/temp.js --version` prints the version from `package.json`, such as `0.1.0`, and exits 0; it must be the only argument, otherwise it is an `unexpected argument` like any other extra one. If `package.json` can't be read it prints `temp: version unknown` to stderr and exits 1.
 
 `make check` runs the tests.
+
+## Examples (1103-1530)
+
+- `node bin/temp.js 100C` prints `212.0Â°F`
