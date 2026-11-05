@@ -1,0 +1,34 @@
+name: codr-live-review
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  pull-requests: write
+jobs:
+  review:
+    if: github.event.label.name == 'codr-inline' || github.event.label.name == 'codr-body'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post a review as github-actions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          LABEL: ${{ github.event.label.name }}
+        run: |
+          set -x
+          if [ "$LABEL" = codr-inline ]; then
+            jq -n --arg sha "$SHA" '{commit_id: $sha, event: "COMMENT", body: "", comments: [
+              {path: "codr-live-7cq.txt", line: 1, side: "RIGHT", body: "Inline note on line 1 (codr live test)"},
+              {path: "codr-live-7cq.txt", line: 2, side: "RIGHT", body: "Inline note on line 2 (codr live test)"}]}' > review.json
+          else
+            jq -n --arg sha "$SHA" '{commit_id: $sha, event: "COMMENT", body: "Body-only review (codr live test)"}' > review.json
+          fi
+          cat review.json
+          if ! gh api "repos/$REPO/pulls/$PR/reviews" --method POST --input review.json; then
+            echo "direct COMMENT failed; trying a pending review then submitting it"
+            jq 'del(.event)' review.json > pending.json
+            ID=$(gh api "repos/$REPO/pulls/$PR/reviews" --method POST --input pending.json --jq .id)
+            gh api "repos/$REPO/pulls/$PR/reviews/$ID/events" --method POST -f event=COMMENT
+          fi
