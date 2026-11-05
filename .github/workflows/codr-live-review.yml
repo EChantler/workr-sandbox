@@ -1,0 +1,27 @@
+name: codr-live-review
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  pull-requests: write
+jobs:
+  review:
+    if: github.event.label.name == 'codr-inline' || github.event.label.name == 'codr-body'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post a review as github-actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ github.event.label.name }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$LABEL" = codr-inline ]; then
+            jq -n --arg sha "$SHA" '{commit_id: $sha, event: "COMMENT", comments: [
+              {path: "codr-live-7cq.txt", line: 2, side: "RIGHT", body: "codr live test: first inline comment"},
+              {path: "codr-live-7cq.txt", line: 4, side: "RIGHT", body: "codr live test: second inline comment"}]}' \
+              | gh api -X POST "repos/$REPO/pulls/$PR/reviews" --input -
+          else
+            gh api -X POST "repos/$REPO/pulls/$PR/reviews" -f commit_id="$SHA" -f event=COMMENT -f body="codr live test: a body-only comment review"
+          fi
