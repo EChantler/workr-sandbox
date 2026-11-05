@@ -1,0 +1,18 @@
+# Throwaway (codr merge session live test): posts an inline-only COMMENT review as github-actions[bot] when labelled.
+name: merge-review-bot
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  pull-requests: write
+jobs:
+  review:
+    if: github.event.label.name == 'codr-merge-review-bot'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '{"commit_id":"%s","event":"COMMENT","comments":[{"path":"review-test.md","line":1,"side":"RIGHT","body":"inline note one"},{"path":"review-test.md","line":3,"side":"RIGHT","body":"inline note two"}]}' \
+            "${{ github.event.pull_request.head.sha }}" > review.json
+          gh api -X POST "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/reviews" --input review.json
