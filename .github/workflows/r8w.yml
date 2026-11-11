@@ -7,7 +7,7 @@ jobs:
   prep:
     runs-on: ubuntu-latest
     steps:
-      - run: sleep 20
+      - run: sleep 150
   tests:
     needs: prep
     runs-on: ubuntu-latest
