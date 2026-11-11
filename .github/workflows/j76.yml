@@ -1,0 +1,10 @@
+name: j76
+on: pull_request
+concurrency:
+  group: j76-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  slow-check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 45
