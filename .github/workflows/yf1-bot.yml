@@ -1,0 +1,35 @@
+# Throwaway workflow for the codr-yf1 live test: github-actions[bot] talks on the PR when the head commit's
+# message starts with "talk", and the yf1-check job fails while a FAIL file exists.
+name: yf1-bot
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  talk:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: talk
+        run: |
+          msg=$(gh api "repos/$REPO/commits/$SHA" --jq .commit.message)
+          case "$msg" in talk*) ;; *) echo "not a talk commit"; exit 0;; esac
+          gh pr comment "$PR" -R "$REPO" -b "A plain comment from the bot: **hello** from \`yf1-bot\`."
+          sleep 5
+          jq -n --arg sha "$SHA" '{commit_id: $sha, event: "COMMENT", body: "A review with a body and two inline comments.\n\n- point one\n- point two", comments: [{path: "yf1.txt", line: 1, body: "First inline comment."}, {path: "yf1.txt", line: 2, body: "Second inline comment, with code:\n\n```rust\nfn main() {}\n```"}]}' \
+            | gh api "repos/$REPO/pulls/$PR/reviews" -X POST --input -
+          sleep 5
+          gh api "repos/$REPO/pulls/$PR/comments" -X POST -f commit_id="$SHA" -f path=yf1.txt -F line=3 -f side=RIGHT -f body="A lone inline comment on line 3."
+          sleep 5
+          gh api "repos/$REPO/pulls/$PR/reviews" -X POST -f commit_id="$SHA" -f event=REQUEST_CHANGES -f body="Please change this before merging. $(printf 'This line repeats to make the body long enough to collapse. %.0s' 1 2 3 4 5 6 7 8)"
+  yf1-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: test ! -f FAIL
