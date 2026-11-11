@@ -1,0 +1,19 @@
+name: R8W
+on: pull_request
+concurrency:
+  group: r8w-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 20
+  tests:
+    needs: prep
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [packages, shell]
+    name: web tests (${{ matrix.part }})
+    steps:
+      - run: echo ${{ matrix.part }}
