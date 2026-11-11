@@ -6,14 +6,17 @@ concurrency:
 jobs:
   prep:
     runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
     steps:
-      - run: sleep 150
+      - id: p
+        run: sleep 60; echo 'parts=["packages","shell"]' >> $GITHUB_OUTPUT
   tests:
     needs: prep
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        part: [packages, shell]
+        part: ${{ fromJSON(needs.prep.outputs.parts) }}
     name: web tests (${{ matrix.part }})
     steps:
       - run: echo ${{ matrix.part }}
