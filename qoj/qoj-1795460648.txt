@@ -1,3 +1,0 @@
-one
-two from the branch and two from main
-three from the parent
