@@ -313,3 +313,4 @@ The reason is one of `unknown unit "x"`, `not a number`, `below absolute zero (�
 ## Examples (1124-1836)
 
 - `node bin/temp.js 100C` prints `212.0°F`
+- `node bin/temp.js 300K` prints `26.9°C`
